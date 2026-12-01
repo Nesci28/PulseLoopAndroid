@@ -17,7 +17,11 @@ package com.pulseloop.ring
  * ([RingBLEClient.installDriver] calls `coordinator.makeDriver` every time), so the assembler starts
  * clean without an explicit reset hook (matches [LuckRingDriver]/[YCBTDriver]).
  */
-class CRPDriver(private val writer: RingCommandWriter?) : WearableDriver {
+class CRPDriver(
+    private val writer: RingCommandWriter?,
+    /** The connected model is the [DaRingsB11] bracelet. */
+    private val isB11: Boolean = false,
+) : WearableDriver {
     private val assembler = CRPFrameAssembler()
 
     // MARK: BLE topology
@@ -62,9 +66,9 @@ class CRPDriver(private val writer: RingCommandWriter?) : WearableDriver {
                 ?: return listOf(
                     RingDecodedEvent.FramePending(data, startsFrame = CRPProtocol.isFrameStart(data))
                 )
-            return CRPDecoder.decode(frame, from)
+            return CRPDecoder.decode(frame, from, storedHalfHourSteps = isB11)
         }
-        return CRPDecoder.decode(data, from)
+        return CRPDecoder.decode(data, from, storedHalfHourSteps = isB11)
     }
 
     /** Handshake, history and spot measurements all share `fdd2`/`fdd3`, so the R11's reports are
@@ -76,5 +80,5 @@ class CRPDriver(private val writer: RingCommandWriter?) : WearableDriver {
             "group=${frame[4].toInt() and 0xFF} cmd=${frame[5].toInt() and 0xFF} bytes=${frame.size}"
         else "chunk bytes=${frame.size}"
 
-    override fun makeSyncEngine(): RingSyncEngine = CRPSyncEngine(writer)
+    override fun makeSyncEngine(): RingSyncEngine = CRPSyncEngine(writer, isB11)
 }

@@ -85,7 +85,8 @@ class ActivityExporter(private val db: PulseLoopDatabase) {
         zone: ZoneId = ZoneId.systemDefault(),
         consentAt: Long? = null,
     ): PendingActivity {
-        if (!com.pulseloop.BuildConfig.B11_INTERVALS || ACT_STEPS !in metrics)
+        val isB11 = com.pulseloop.ring.DaRingsB11.isB11(db.deviceDao().currentReal()?.wearableModelID)
+        if (!isB11 || ACT_STEPS !in metrics)
             return buildDaily(watermark, device, metrics, netWorkouts, nowMs, zone)
         val daily = buildDaily(watermark, device, metrics - ACT_STEPS, netWorkouts, nowMs, zone)
         val pending = daily.highWaters.zip(daily.records).toMutableList()

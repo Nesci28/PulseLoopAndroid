@@ -163,6 +163,27 @@ data class WearableModel(
             advertisedNamePatterns = listOf("^R100(_[0-9A-Fa-f]+)?$"),
         )
 
+        /**
+         * The **B11** bracelet (fork: Nesci28/PulseLoopAndroid). It ships with the same Moyoung
+         * "Da Rings" app as [R100], so the brand follows the R100 card. It advertises a bare `B11`
+         * and reveals the `fdda` CRP service, firmware `MOY-I3W3-*`. Before this card, discovery
+         * re-routed it to [COLMI_R11_CRP], so the B11-only behavior leaked onto the Colmi R11.
+         * See [com.pulseloop.ring.DaRingsB11] for what the B11 does differently.
+         *
+         * Blurb lists what the B11 answered on hardware (2026-12-01): HR, SpO₂, HRV, stress and
+         * temperature history, and the half-hour step history. Sleep is missing: the B11 never
+         * answers the `2/14` sleep query (see `docs/b11-sleep-gomore.md`).
+         *
+         * No dedicated product art: it is a bracelet, not a ring, so it falls back to the generic
+         * silhouette rather than borrow ring art.
+         */
+        val DA_RINGS_B11 = WearableModel(
+            id = com.pulseloop.ring.DaRingsB11.MODEL_ID, displayName = "B11", brand = "Da Rings",
+            family = RingDeviceType.CRP,
+            tint = PulseColors.hrv, blurb = "HR · SpO₂ · HRV · Stress · Temp · Steps",
+            advertisedNamePatterns = listOf("^B11$"),
+        )
+
         // Yawell-branded variants
         val YAWELL_R05 = colmi("yawell-r05", "Yawell R05", "Yawell", "^R05_[0-9A-F]{4}$", R.drawable.ring_yawell_r05)
         val YAWELL_R10 = colmi("yawell-r10", "Yawell R10", "Yawell", "^R10_[0-9A-F]{4}$", R.drawable.ring_yawell_r10)
@@ -252,7 +273,7 @@ data class WearableModel(
         val CATALOG: List<WearableModel> = listOf(
             COLMI_R02, COLMI_R06, COLMI_R10, YAWELL_R11, JRING,
             COLMI_R03, COLMI_R07, COLMI_R08, COLMI_R09, COLMI_R11, COLMI_R12, COLMI_RING_2_PRO,
-            YAWELL_R05, YAWELL_R10, H59, R10M, TK5, LUCK_RING_TK18, COLMI_R11_CRP, R100, RWFIT,
+            YAWELL_R05, YAWELL_R10, H59, R10M, TK5, LUCK_RING_TK18, COLMI_R11_CRP, R100, DA_RINGS_B11, RWFIT,
             // Broadest pattern last: every narrower QRing-Colmi/TK5 entry above gets first shot
             // in modelForAdvertisedName's scan, so this can only match a name nothing else claims.
             COLMI_SMARTHEALTH,

@@ -1093,7 +1093,7 @@ class RingBLEClient(
             selectedModelID = selectedModelID,
             family = coordinator.deviceType,
         )?.id
-        installDriver(coordinator)
+        installDriver(coordinator, resolvedModelID)
         setActiveModel(resolvedModelID)
         updateState { copy(diagnostics = emptyList()) }
         recordDiagnostic("connect ${advertisedName ?: "unknown"}")
@@ -1225,13 +1225,13 @@ class RingBLEClient(
         keepaliveJob = null
     }
 
-    private fun installDriver(coordinator: WearableCoordinator) {
+    private fun installDriver(coordinator: WearableCoordinator, modelId: String? = null) {
         synchronized(forgetLock) {
             forgetGeneration++
             forgetPending = false
             forgetFinalizing = false
         }
-        val driver = coordinator.makeDriver { enqueueWrite(it) }
+        val driver = coordinator.makeDriver(RingCommandWriter { enqueueWrite(it) }, modelId)
         activeCoordinator = coordinator
         activeDriver = driver
         driver.connectionDidStart()
@@ -1773,12 +1773,12 @@ class RingBLEClient(
             if (hasCrpService && !hasColmiService && crpReroutable) {
                 Log.i("RingBLEClient", "Discovered CRP (fdda) service under the " +
                     "${activeCoordinator?.deviceType} driver — re-routing to the CRP driver")
-                installDriver(CRPCoordinator)
                 val remodel = com.pulseloop.wearables.WearableModel.resolve(
                     advertisedName = activeAdvertisedName,
                     selectedModelID = _state.value.activeWearableModelID,
                     family = RingDeviceType.CRP,
                 )?.id ?: com.pulseloop.wearables.WearableModel.COLMI_R11_CRP.id
+                installDriver(CRPCoordinator, remodel)
                 setActiveModel(remodel)
             }
 

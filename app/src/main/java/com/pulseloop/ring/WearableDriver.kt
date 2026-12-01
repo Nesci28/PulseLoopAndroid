@@ -391,4 +391,11 @@ interface WearableCoordinator {
 
     fun matches(name: String?, advertisement: AdvertisementInfo): Boolean
     fun makeDriver(writer: RingCommandWriter): WearableDriver
+
+    /**
+     * A driver for this connection's exact catalog model ([com.pulseloop.wearables.WearableModel.id]).
+     * Families whose models share one wire protocol but differ in firmware behavior override this;
+     * every other family ignores the model.
+     */
+    fun makeDriver(writer: RingCommandWriter, modelId: String?): WearableDriver = makeDriver(writer)
 }

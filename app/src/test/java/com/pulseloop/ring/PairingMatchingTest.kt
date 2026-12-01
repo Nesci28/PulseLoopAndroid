@@ -187,6 +187,8 @@ class PairingMatchingTest {
             // redacted report and it strips a `_<hex>` serial.
             "R100" to "r100",
             "R100_1A2B" to "r100",
+            // The fork's B11 bracelet advertises a bare `B11`.
+            "B11" to "da-rings-b11",
         )
         for ((name, modelID) in expected) {
             assertEquals(name, modelID, WearableModel.modelForAdvertisedName(name)?.id)
@@ -400,5 +402,15 @@ class PairingMatchingTest {
         assertEquals("colmi-smarthealth", WearableModel.modelForAdvertisedName("Ale-Hop2211 E1C7")?.id)
         // And the R100 routes to the CRP driver family, not to Colmi's.
         assertEquals(RingDeviceType.CRP, WearableModel.modelForAdvertisedName("R100")?.family)
+    }
+
+    /** The B11 card owns only the bare `B11` name, routes to the CRP family, and leaves the
+     *  Colmi R11 cards alone: the B11-only behavior must never reach an R11 (fork). */
+    @Test
+    fun `the B11 pattern matches only the bare bracelet name`() {
+        assertEquals("da-rings-b11", WearableModel.modelForAdvertisedName("B11")?.id)
+        assertEquals(RingDeviceType.CRP, WearableModel.modelForAdvertisedName("B11")?.family)
+        assertEquals(null, WearableModel.modelForAdvertisedName("B110")?.id)
+        assertEquals("yawell-r11", WearableModel.modelForAdvertisedName("R11_DEAD")?.id)
     }
 }

@@ -88,11 +88,13 @@ object CRPDecoder {
         from: String,
         now: Instant = Instant.now(),
         zone: ZoneId = ZoneId.systemDefault(),
+        /** Decode `2/18` as the [DaRingsB11] half-hour step history. Other CRP models keep it an ack. */
+        storedHalfHourSteps: Boolean = false,
     ): List<RingDecodedEvent> {
         val src = from.lowercase()
         return when {
             src.contains("fdd1") -> decodeCurrentSteps(data, now)
-            CRPProtocol.isFrameStart(data) -> decodeFramedReply(data, now, zone)
+            CRPProtocol.isFrameStart(data) -> decodeFramedReply(data, now, zone, storedHalfHourSteps)
             else -> emptyList()
         }
     }
@@ -112,7 +114,12 @@ object CRPDecoder {
      * Real-time vital results come on group 1; sleep/all-day history on group 2; device identity
      * and state pushes on group 3. Group 7 is the vendor's Gomore module, not device info.
      */
-    private fun decodeFramedReply(frame: ByteArray, now: Instant, zone: ZoneId): List<RingDecodedEvent> {
+    private fun decodeFramedReply(
+        frame: ByteArray,
+        now: Instant,
+        zone: ZoneId,
+        storedHalfHourSteps: Boolean,
+    ): List<RingDecodedEvent> {
         if (frame.size < CRPProtocol.HEADER_SIZE) return emptyList()
         val group = frame[4].toInt() and 0xFF
         val cmd = frame[5].toInt() and 0xFF
@@ -135,7 +142,7 @@ object CRPDecoder {
         //                     confirmed against zaggash's R11 rc2 capture (issue #29).
         //   cmd 48        → temperature history, still an ack until a non-empty capture pins it.
         if (group == CRPCommands.GROUP_HISTORY) {
-            if (cmd == CRPCommands.CMD_STORED_STEPS && com.pulseloop.BuildConfig.B11_INTERVALS) {
+            if (cmd == CRPCommands.CMD_STORED_STEPS && storedHalfHourSteps) {
                 val buckets = CrpStoredSteps.decode(payload, now, zone)
                 // An empty day still contains a health payload; keep it masked in diagnostics.
                 return buckets.ifEmpty { listOf(RingDecodedEvent.EmptyStepHistory) }

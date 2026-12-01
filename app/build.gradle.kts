@@ -25,10 +25,9 @@ android {
         versionName = (project.findProperty("appVersionName") as String?) ?: "2.7.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("boolean", "B11_INTERVALS", "false")
-
-        // Repo the self-updater polls for new releases.
-        buildConfigField("String", "GITHUB_REPO", "\"foureight84/PulseLoopAndroid\"")
+        // Repo the self-updater polls for new releases: this fork, not upstream, so the updater
+        // never offers an upstream APK in place of the B11 build.
+        buildConfigField("String", "GITHUB_REPO", "\"Nesci28/PulseLoopAndroid\"")
 
         // Strava OAuth — credentials from local.properties (gitignored), fall back to
         // empty placeholders so non-Strava builds compile without the file.
@@ -104,7 +103,6 @@ android {
         }
         debug {
             // Install PulseLoop Minublox alongside the official PulseLoop app.
-            buildConfigField("boolean", "B11_INTERVALS", "true")
             applicationIdSuffix = ".minublox"
             versionNameSuffix = "-debug"
         }

@@ -18,7 +18,11 @@ private const val SLEEP_BACKFILL_DAYS = 6
  * into [RingDecodedEvent.HistoryMeasurement] samples (confirmed against zaggash's R11 rc2 capture);
  * their multi-frame replies reassemble via the next-frame follow-up in [handle].
  */
-class CRPSyncEngine(private val writer: RingCommandWriter?) : RingSyncEngine {
+class CRPSyncEngine(
+    private val writer: RingCommandWriter?,
+    /** The connected model is the [DaRingsB11] bracelet: add its step history and sleep probes. */
+    private val isB11: Boolean = false,
+) : RingSyncEngine {
 
     private var profile: UserProfileValues? = null
 
@@ -51,7 +55,7 @@ class CRPSyncEngine(private val writer: RingCommandWriter?) : RingSyncEngine {
         // ring only emits history replies once asked; CRPDecoder parses the group-2 timing frames
         // into HistoryMeasurement samples (confirmed against zaggash's R11 rc2 capture) and this
         // engine walks the remaining frames of each day via the follow-up in handle().
-        if (com.pulseloop.BuildConfig.B11_INTERVALS) {
+        if (isB11) {
             send(CRPProtocol.queryStoredSteps(0))
             send(CRPProtocol.queryStoredSteps(1))
         }
@@ -97,11 +101,25 @@ class CRPSyncEngine(private val writer: RingCommandWriter?) : RingSyncEngine {
         connectionQueriesSent = true
         send(CRPProtocol.queryFirmwareVersion())
         send(CRPProtocol.querySupportSpO2Type())
+        if (isB11) sendB11SleepProbes()
         send(CRPProtocol.queryTimingHeartRateState())
         send(CRPProtocol.queryTimingHrvState())
         send(CRPProtocol.queryTimingSpO2State())
         send(CRPProtocol.queryTimingStressState())
         send(CRPProtocol.queryTimingTempState())
+    }
+
+    /**
+     * Read-only sleep probes for the [DaRingsB11] firmware, once per connection. The B11 never
+     * answers the `2/14` sleep query, so these record what it does answer in rawPackets. Results
+     * from 2026-12-01: `2/48` → `00 00`, `7/0` → `01 01` (GoMore supported), `2/14 [day, 0]` →
+     * silence. See `docs/b11-sleep-gomore.md`. Nothing decodes the replies yet.
+     */
+    private fun sendB11SleepProbes() {
+        send(CRPProtocol.querySleepState())
+        send(CRPProtocol.querySupportGomore())
+        send(CRPProtocol.queryHistorySleepIndexed(0))
+        send(CRPProtocol.queryHistorySleepIndexed(1))
     }
 
     /** One timing-history follow-up we've already asked for. Keyed on `day` as well as `cmd` —

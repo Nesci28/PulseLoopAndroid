@@ -47,4 +47,8 @@ object CRPCoordinator : WearableCoordinator {
     override val iconSystemName = "circle.circle.fill"
 
     override fun makeDriver(writer: RingCommandWriter): WearableDriver = CRPDriver(writer)
+
+    /** The B11 bracelet gets its firmware-specific behavior; every other CRP model stays upstream. */
+    override fun makeDriver(writer: RingCommandWriter, modelId: String?): WearableDriver =
+        CRPDriver(writer, isB11 = DaRingsB11.isB11(modelId))
 }

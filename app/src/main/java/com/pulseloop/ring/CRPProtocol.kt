@@ -125,6 +125,9 @@ object CRPCommands {
      *  SpO2 hardware at all — COLMI's spec lists one optical sensor, a Vcare VC30F heart-rate unit —
      *  so this is how a ring that *does* have it earns the capability back. */
     const val CMD_QUERY_SUPPORT_SPO2_TYPE = 37
+    /** Vendor `querySleepState` (`q.b(2,48)`, `d1/b.java` line 650). Read only; sent only to the
+     *  [DaRingsB11] bracelet as a sleep probe. The B11 answers `00 00`. */
+    const val CMD_QUERY_SLEEP_STATE = 48
     /** The all-day monitor state queries. Each reply carries the configured interval in minutes
      *  (`g1/a.{p1,r1,n1,t1}` → `onTimingInterval`); 0 means the monitor is off. */
     const val CMD_QUERY_TIMING_HR_STATE = 6       // b1/t.e:  q.b(2,6)
@@ -316,6 +319,20 @@ object CRPProtocol {
             byteArrayOf(day.toByte(), frameIndex.toByte()))
 
     // ---- Read-back queries: let the ring tell us what it supports and what is enabled ----
+
+    // ---- B11 sleep probes (read only; see CRPSyncEngine.sendB11SleepProbes) ----
+
+    /** The sleep query in the `[day, frameIndex]` shape of the other histories. The B11 ignores it. */
+    fun queryHistorySleepIndexed(daysAgo: Int = 0, frameIndex: Int = 0): ByteArray =
+        frame(CRPCommands.GROUP_HISTORY, CRPCommands.CMD_QUERY_HISTORY_SLEEP,
+            byteArrayOf(daysAgo.toByte(), frameIndex.toByte()))
+
+    fun querySleepState(): ByteArray =
+        frame(CRPCommands.GROUP_HISTORY, CRPCommands.CMD_QUERY_SLEEP_STATE)
+
+    /** Vendor `querySupportGomore` (`7/0`). The B11 answers `01 01`. */
+    fun querySupportGomore(): ByteArray =
+        frame(CRPCommands.GROUP_GOMORE, CRPCommands.CMD_QUERY_SUPPORT_GOMORE)
 
     /** Ask whether this unit has SpO2 hardware at all. See [CRPCommands.CMD_QUERY_SUPPORT_SPO2_TYPE]. */
     fun querySupportSpO2Type(): ByteArray =
