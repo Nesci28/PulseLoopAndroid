@@ -2,6 +2,7 @@ package com.pulseloop.ui.onboarding
 
 import com.pulseloop.R
 import com.pulseloop.util.L10n
+import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -183,7 +184,7 @@ fun ProfileEditor(
     when (activePicker) {
         ProfilePickerKind.AGE -> NumberPickerSheet(
             title = stringResource(R.string.editor_age),
-            values = (13..100).toList(),
+            values = (integerResource(R.integer.profile_min_age_years)..100).toList(),
             initialValue = draft.age,
             fallback = 30,
             label = { L10n.plural(R.plurals.age_years, it, it) },
@@ -192,7 +193,11 @@ fun ProfileEditor(
         )
         ProfilePickerKind.HEIGHT -> NumberPickerSheet(
             title = stringResource(R.string.editor_height),
-            values = if (draft.units == UnitSystem.METRIC) (120..220).toList() else (48..87).toList(),
+            values = if (draft.units == UnitSystem.METRIC) {
+                (integerResource(R.integer.profile_min_height_cm)..220).toList()
+            } else {
+                (integerResource(R.integer.profile_min_height_inches)..87).toList()
+            },
             initialValue = draft.heightDisplayValue,
             fallback = if (draft.units == UnitSystem.METRIC) 175 else 69,
             label = { value ->

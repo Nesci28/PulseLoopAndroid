@@ -99,6 +99,7 @@ object CRPCommands {
     // returned empty for the old group-7 HR/SpO2/HRV/stress queries (issue #29). Replies are
     // multi-frame (`e1/f.i` reassembles by index into a CRPHeartRateInfo: startTime + list + interval).
     const val GROUP_HISTORY = 2
+    const val CMD_STORED_STEPS = 18          // Da Rings historyStepsDetails(day), 48 half-hour bins.
     const val CMD_QUERY_HISTORY_SLEEP = 14    // b1/e0.c: q.c(2,14, [CRPHistoryDay])
     const val CMD_QUERY_TIMING_HR = 15        // b1/t.b:  q.c(2,15, [day, 0])
     const val CMD_QUERY_TIMING_HRV = 16       // b1/u.b:  q.c(2,16, [day, 0])
@@ -300,6 +301,12 @@ object CRPProtocol {
 
     fun queryTimingStressHistory(day: Int = CRPCommands.HISTORY_DAY_TODAY, frameIndex: Int = 0): ByteArray =
         frame(CRPCommands.GROUP_HISTORY, CRPCommands.CMD_QUERY_TIMING_STRESS, byteArrayOf(day.toByte(), frameIndex.toByte()))
+
+    // The documented Da Rings step-detail query takes the ring's local day offset.
+    fun queryStoredSteps(daysAgo: Int): ByteArray {
+        require(daysAgo in 0..1)
+        return frame(CRPCommands.GROUP_HISTORY, CRPCommands.CMD_STORED_STEPS, byteArrayOf(daysAgo.toByte()))
+    }
 
     fun queryHistorySleep(daysAgo: Int = 0): ByteArray =
         frame(CRPCommands.GROUP_HISTORY, CRPCommands.CMD_QUERY_HISTORY_SLEEP, byteArrayOf(daysAgo.toByte()))

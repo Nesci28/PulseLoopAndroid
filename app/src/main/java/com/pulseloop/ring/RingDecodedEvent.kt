@@ -127,6 +127,7 @@ sealed class RingDecodedEvent {
         is BloodPressureSample -> this._timestamp
         is BloodSugarSample -> this._timestamp
         is Unknown -> Instant.EPOCH
+        EmptyStepHistory -> Instant.EPOCH
         is FramePending -> Instant.EPOCH
         is RejectedVitalResult -> Instant.EPOCH
     }
@@ -142,10 +143,17 @@ sealed class RingDecodedEvent {
         override val debugJSON = """{"steps":$steps,"distance_m":$distanceMeters,"calories":$calories}"""
     }
 
+    data object EmptyStepHistory : RingDecodedEvent() {
+        override val kind = "empty_step_history"
+        override val confidence = DecodeConfidence.KNOWN
+        override val debugJSON = "{}"
+    }
+
     data class ActivityBucket(
         val _timestamp: Instant,
         val steps: Int,
-        val distanceMeters: Int
+        val distanceMeters: Int,
+        val storedHalfHour: Boolean = false,
     ) : RingDecodedEvent() {
         override val kind = "activity_bucket"
         override val confidence = DecodeConfidence.KNOWN

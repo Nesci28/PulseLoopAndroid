@@ -20,6 +20,7 @@ import com.pulseloop.data.entity.*
         MeasurementEntity::class,
         ActivityDailyEntity::class,
         ActivityBucketEntity::class,
+        ObservedSteps::class,
         DeviceMeasurementConfigEntity::class,
         ActivitySessionEntity::class,
         ActivityGpsPointEntity::class,
@@ -44,7 +45,7 @@ import com.pulseloop.data.entity.*
         CachedFoodProductEntity::class,
         MeasurementDeletionEntity::class,
     ],
-    version = 29,
+    version = 30,
     exportSchema = false,
 )
 abstract class PulseLoopDatabase : RoomDatabase() {
@@ -103,7 +104,7 @@ abstract class PulseLoopDatabase : RoomDatabase() {
          * tables short.
          */
         val ALL_TABLES = listOf(
-            "devices", "measurements", "activity_daily", "activity_buckets",
+            "devices", "measurements", "activity_daily", "activity_buckets", "observed_steps",
             "battery_samples", "device_measurement_configs", "activity_sessions",
             "activity_gps_points", "activity_events", "activity_samples",
             "activity_sensor_polls", "sleep_sessions", "sleep_stage_blocks",
@@ -538,6 +539,12 @@ abstract class PulseLoopDatabase : RoomDatabase() {
         }
 
 
+        private val MIGRATION_29_30 = object : Migration(29, 30) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS observed_steps (start INTEGER NOT NULL PRIMARY KEY, end INTEGER NOT NULL, count INTEGER NOT NULL, frozen INTEGER NOT NULL)")
+            }
+        }
+
         private fun adoptStableMeasurementIdentities(db: SupportSQLiteDatabase) {
             db.execSQL("DROP INDEX IF EXISTS `index_measurements_kindRaw_timestamp_sourceRaw`")
             db.execSQL(
@@ -633,6 +640,7 @@ abstract class PulseLoopDatabase : RoomDatabase() {
                         MIGRATION_26_27,
                         MIGRATION_27_28,
                         MIGRATION_28_29,
+                        MIGRATION_29_30,
                     )
                     // Downgrades only (sideloading an older APK). A blanket destructive
                     // fallback would silently wipe every measurement, sleep session, and

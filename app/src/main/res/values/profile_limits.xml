@@ -1,0 +1,5 @@
+<resources>
+    <integer name="profile_min_age_years">13</integer>
+    <integer name="profile_min_height_cm">120</integer>
+    <integer name="profile_min_height_inches">48</integer>
+</resources>

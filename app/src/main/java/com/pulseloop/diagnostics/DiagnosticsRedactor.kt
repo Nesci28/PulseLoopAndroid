@@ -24,7 +24,7 @@ object DiagnosticsRedactor {
 
     /** Decoded kinds whose BLE payload carries a physiological/health value → mask payload. */
     private val HEALTH_KINDS = setOf(
-        "activity", "activity_bucket", "hr_sample", "spo2_progress", "spo2_result",
+        "activity", "empty_step_history", "activity_bucket", "hr_sample", "spo2_progress", "spo2_result",
         "sleep_timeline", "history_measurement", "stress_sample", "hrv_sample", "temperature_sample",
         "sport_telemetry", "spot_vital_sample", "spot_vital_no_reading", "realtime_stop_ack",
         // A live vital result outside its plausible band: no reading, but the byte is still a value.

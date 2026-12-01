@@ -1,0 +1,1 @@
+The first B11 experiment measured differences between live counters. That experiment required the phone during a walk. The installed trial now uses the bracelet's own step history. See [B11 stored steps](b11-stored-steps.md).

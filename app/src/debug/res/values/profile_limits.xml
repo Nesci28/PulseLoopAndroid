@@ -1,0 +1,6 @@
+<resources>
+    <!-- The local B11 build accepts school-age profiles. 36 inches rounds to 91 cm. -->
+    <integer name="profile_min_age_years">10</integer>
+    <integer name="profile_min_height_cm">91</integer>
+    <integer name="profile_min_height_inches">36</integer>
+</resources>

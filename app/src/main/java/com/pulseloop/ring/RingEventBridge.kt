@@ -24,8 +24,8 @@ object RingEventBridge {
             listOf(PulseEvent.ActivityUpdate(decoded._timestamp, decoded.steps, decoded.distanceMeters.toDouble(), decoded.calories.toDouble()))
 
         is RingDecodedEvent.ActivityBucket -> {
-            if (decoded.steps !in 0..maxBucketSteps || decoded.distanceMeters !in 0..maxBucketDistance) emptyList()
-            else listOf(PulseEvent.ActivityBucket(decoded._timestamp, decoded.steps, decoded.distanceMeters.toDouble()))
+            if (decoded.steps !in 0..(if (decoded.storedHalfHour) 12000 else maxBucketSteps) || decoded.distanceMeters !in 0..maxBucketDistance) emptyList()
+            else listOf(PulseEvent.ActivityBucket(decoded._timestamp, decoded.steps, decoded.distanceMeters.toDouble(), decoded.storedHalfHour))
         }
 
         is RingDecodedEvent.HeartRateSample -> {
@@ -161,6 +161,7 @@ object RingEventBridge {
         }
 
         // Half a frame carries nothing to act on; it exists only so the raw-packet log can mask it.
+        RingDecodedEvent.EmptyStepHistory -> emptyList()
         is RingDecodedEvent.FramePending -> emptyList()
 
         // An out-of-band vital result carries no reading; it exists only so the log can mask it.

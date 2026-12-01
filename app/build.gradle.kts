@@ -25,6 +25,8 @@ android {
         versionName = (project.findProperty("appVersionName") as String?) ?: "2.7.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
+        buildConfigField("boolean", "B11_INTERVALS", "false")
+
         // Repo the self-updater polls for new releases.
         buildConfigField("String", "GITHUB_REPO", "\"foureight84/PulseLoopAndroid\"")
 
@@ -101,10 +103,9 @@ android {
             }
         }
         debug {
-            // Distinct applicationId so a debug build installs ALONGSIDE the release app
-            // (com.pulseloop.debug) instead of replacing it — which would wipe the release
-            // app's data, since the two are signed with different keys.
-            applicationIdSuffix = ".debug"
+            // Install PulseLoop Minublox alongside the official PulseLoop app.
+            buildConfigField("boolean", "B11_INTERVALS", "true")
+            applicationIdSuffix = ".minublox"
             versionNameSuffix = "-debug"
         }
     }

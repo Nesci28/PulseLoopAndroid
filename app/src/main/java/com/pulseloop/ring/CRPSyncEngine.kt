@@ -51,6 +51,10 @@ class CRPSyncEngine(private val writer: RingCommandWriter?) : RingSyncEngine {
         // ring only emits history replies once asked; CRPDecoder parses the group-2 timing frames
         // into HistoryMeasurement samples (confirmed against zaggash's R11 rc2 capture) and this
         // engine walks the remaining frames of each day via the follow-up in handle().
+        if (com.pulseloop.BuildConfig.B11_INTERVALS) {
+            send(CRPProtocol.queryStoredSteps(0))
+            send(CRPProtocol.queryStoredSteps(1))
+        }
         queryAllHistory()
     }
 

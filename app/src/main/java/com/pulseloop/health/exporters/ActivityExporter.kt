@@ -83,6 +83,25 @@ class ActivityExporter(private val db: PulseLoopDatabase) {
         netWorkouts: Boolean,
         nowMs: Long,
         zone: ZoneId = ZoneId.systemDefault(),
+        consentAt: Long? = null,
+    ): PendingActivity {
+        if (!com.pulseloop.BuildConfig.B11_INTERVALS || ACT_STEPS !in metrics)
+            return buildDaily(watermark, device, metrics, netWorkouts, nowMs, zone)
+        val daily = buildDaily(watermark, device, metrics - ACT_STEPS, netWorkouts, nowMs, zone)
+        val pending = daily.highWaters.zip(daily.records).toMutableList()
+        val duration = 30 * 60_000L
+        for (slot in db.activityBucketDao().storedHalfHours(watermark ?: 0L, consentAt ?: 0L, nowMs - duration)) {
+            val start = Instant.ofEpochMilli(slot.startEpoch)
+            val end = start.plusMillis(duration)
+            val meta = Metadata.autoRecorded(device, "pl-b11-half-hour-" + slot.startEpoch, slot.updatedAt)
+            pending += slot.updatedAt to StepsRecord(start, zone.rules.getOffset(start), end, zone.rules.getOffset(end), slot.steps.toLong(), meta)
+        }
+        val sorted = pending.sortedBy { it.first }
+        return PendingActivity(sorted.map { it.second }, sorted.map { it.first }, daily.skippedDays, daily.droppedHighWater)
+    }
+
+    private suspend fun buildDaily(
+        watermark: Long?, device: Device, metrics: Set<String>, netWorkouts: Boolean, nowMs: Long, zone: ZoneId,
     ): PendingActivity {
         if (metrics.isEmpty()) return PendingActivity(emptyList(), emptyList(), 0)
         val wm = watermark ?: 0L

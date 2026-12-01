@@ -198,6 +198,12 @@ interface ActivityDailyDao {
 
 @Dao
 interface ActivityBucketDao {
+    @Query("SELECT * FROM activity_buckets WHERE startEpoch = :start LIMIT 1")
+    suspend fun byStart(start: Long): ActivityBucketEntity?
+
+    @Query("SELECT * FROM activity_buckets WHERE source = 'b11_stored_half_hour' AND updatedAt >= :watermark AND startEpoch >= :consent AND startEpoch <= :until ORDER BY updatedAt, startEpoch")
+    suspend fun storedHalfHours(watermark: Long, consent: Long, until: Long): List<ActivityBucketEntity>
+
     @Query("SELECT * FROM activity_buckets WHERE date = :day ORDER BY startEpoch ASC")
     suspend fun byDay(day: Long): List<ActivityBucketEntity>
 

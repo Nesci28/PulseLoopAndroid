@@ -438,6 +438,7 @@ class HealthConnectExporter(
             if (metrics.isNotEmpty()) {
                 val activityPending = ActivityExporter(db).build(
                     watermark = effectiveWatermark(wm0.activity, prefs.newOnlyConsentAt),
+                    consentAt = prefs.newOnlyConsentAt,
                     device = device,
                     metrics = metrics,
                     // Netting is only correct while the workout records it compensates for are

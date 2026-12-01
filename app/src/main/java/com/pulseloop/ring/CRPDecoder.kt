@@ -135,6 +135,11 @@ object CRPDecoder {
         //                     confirmed against zaggash's R11 rc2 capture (issue #29).
         //   cmd 48        → temperature history, still an ack until a non-empty capture pins it.
         if (group == CRPCommands.GROUP_HISTORY) {
+            if (cmd == CRPCommands.CMD_STORED_STEPS && com.pulseloop.BuildConfig.B11_INTERVALS) {
+                val buckets = CrpStoredSteps.decode(payload, now, zone)
+                // An empty day still contains a health payload; keep it masked in diagnostics.
+                return buckets.ifEmpty { listOf(RingDecodedEvent.EmptyStepHistory) }
+            }
             if (cmd == CRPCommands.CMD_QUERY_HISTORY_SLEEP) {
                 return decodeSleep(payload, now, zone)
             }
