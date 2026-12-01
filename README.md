@@ -1,5 +1,46 @@
 # PulseLoop Android
 
+> **This is a fork.** It is maintained at
+> [Nesci28/PulseLoopAndroid](https://github.com/Nesci28/PulseLoopAndroid). The original project is
+> [foureight84/PulseLoopAndroid](https://github.com/foureight84/PulseLoopAndroid). See
+> [Why this fork exists](#why-this-fork-exists) for what changes here.
+
+## Why this fork exists
+
+This fork supports one device: the **Da Rings B11** bracelet.
+
+PulseLoop sends the B11's steps to Health Connect. Another app, Minublox, reads them there and
+needs timestamped steps. Upstream PulseLoop supports the bracelet's protocol, but not its
+firmware's behavior.
+
+The B11 speaks the same `fdda` CRP protocol as the Colmi R11. Its firmware family, `MOY-I3W3-*`,
+differs in two ways:
+
+- It keeps a half-hour step history for each local day. Minublox needs these timestamped steps.
+- It never answers the CRP sleep query. Its firmware computes sleep with the GoMore algorithm.
+
+Upstream identified the B11 as a Colmi R11. Changing the R11 code would have changed every R11
+user's behavior. So this fork gives the B11 its own catalog card. Every B11 change applies to that
+card only. The Colmi R11 and the R100 keep the upstream behavior.
+
+### Changes in this fork
+
+| Area | Change |
+|---|---|
+| Catalog | New model **Da Rings · B11** (`da-rings-b11`). It matches the bare `B11` name and uses the CRP driver. |
+| Driver | `WearableCoordinator.makeDriver(writer, modelId)` passes the connected model to the driver. The CRP driver turns on B11 behavior for the B11 only (`DaRingsB11`). |
+| Steps | The B11 reads its stored half-hour steps (group 2, command 18) for today and yesterday. See [docs/b11-stored-steps.md](docs/b11-stored-steps.md). |
+| Health Connect | For the B11, PulseLoop writes one `StepsRecord` per completed half-hour instead of one daily total. |
+| Sleep | The B11 receives read-only sleep probes once per connection. They record its answers for diagnosis. See [docs/b11-sleep-gomore.md](docs/b11-sleep-gomore.md). |
+| Debug build | The debug build installs as `com.pulseloop.minublox` beside the official app. It has its own icon and accepts school-age profiles. |
+| Updates | The self-updater checks this fork's releases, not upstream's. |
+
+### Keeping up with upstream
+
+The `upstream` remote points at the original project. Merge `upstream/main` into `main` to pick up
+upstream fixes. Keep B11 changes behind `DaRingsB11.isB11(...)`, so a merge never changes another
+model.
+
 🇷🇺 [Русская версия README](README.ru.md)
 
 > ⚠️ **Disclaimer:** This app is provided as-is and is not a medical application.

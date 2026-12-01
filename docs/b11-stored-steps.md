@@ -6,7 +6,9 @@ The independent netseye/smartring-mac project documents Da Rings historyStepsDet
 
 PulseLoop Minublox (`com.pulseloop.minublox`) writes one automatic StepsRecord for each completed, positive half-hour. Local slot boundaries determine both instants. It skips malformed days, future/open slots and ambiguous daylight-saving intervals. A second sync reuses the slot identity. It never sends a daily total or live increments alongside the historical records. Only the Steps permission is necessary. The bracelet must have been set to the correct local time. Crossing time zones while disconnected was not tested.
 
-Build: `./gradlew :app:assembleDebug -PappVersionCode=95 -PappVersionName=2.12.0-b11.minublox`. Install the arm64 debug APK on the test Pixel. Keep the B11 as the paired wearable. Enable Steps in Health Connect. Use `com.pulseloop.minublox` as the only authorized source on the Minublox test profile. Let the current half-hour finish before checking the latest slot.
+Scope in this fork: only the **Da Rings · B11** catalog model (`DaRingsB11.MODEL_ID`) reads the step history and writes half-hour records. The Colmi R11 and the R100 keep the upstream CRP behavior. Before version 97, a build flag (`B11_INTERVALS`) turned this on for every CRP model in the debug build.
+
+Build: `./gradlew :app:assembleDebug -PappVersionCode=97 -PappVersionName=2.12.0-b11`. Install the arm64 debug APK on the test Pixel. Keep the B11 as the paired wearable. Enable Steps in Health Connect. Use `com.pulseloop.minublox` as the only authorized source on the Minublox test profile. Let the current half-hour finish before checking the latest slot.
 
 Scope: Android. One bracelet per test installation. Today's and yesterday's history are requested; multi-day retention and an entire school day of battery life are not certified. No minutes within an individual half-hour can be inferred.
 
